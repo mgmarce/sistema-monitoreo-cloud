@@ -1,0 +1,29 @@
+﻿groups:
+  - name: alertas_infraestructura_fase3
+    rules:
+      - alert: CPU_Elevada_VM_Monitoreada
+        expr: 100 * (1 - avg by(instance) (rate(node_cpu_seconds_total{mode="idle",instance="172.16.0.5:9100"}[2m]))) > 80
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Uso de CPU elevado en VM-MONITOREADA ({{ $labels.instance }})"
+          description: "El uso de CPU supera el 80% por más de 2 minutos (valor actual: {{ $value }}%)."
+
+      - alert: Poco_Espacio_Disco_VM_Monitoreada
+        expr: (node_filesystem_avail_bytes{mountpoint="/",fstype!="rootfs",instance="172.16.0.5:9100"} / node_filesystem_size_bytes{mountpoint="/",fstype!="rootfs",instance="172.16.0.5:9100"}) * 100 < 15
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Poco espacio disponible en / en VM-MONITOREADA"
+          description: "El espacio libre en el sistema de archivos raíz es menor al 15% (actual: {{ $value }}%)."
+
+      - alert: Servicio_Monitoreo_No_Disponible
+        expr: up{instance="172.16.0.5:9100"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Target / Node Exporter no disponible ({{ $labels.instance }})"
+          description: "Prometheus no puede recolectar métricas del objetivo {{ $labels.instance }} durante al menos 1 minuto."
